@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centroid Solver — P1 — Figure P5.1 | FAJARDO</title>
+<style>
+
+:root{
+  --navy:#102a43; --navy2:#173b5e; --yellow:#f4c20d;
+  --page:#f2f4f7; --ink:#172b3a; --muted:#667788;
+  --line:#d4dbe2; --blue:#2c67a0; --pale:#eef5fb; --white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}
+header{background:var(--navy);color:white;border-bottom:5px solid var(--yellow);padding:18px max(20px,calc((100% - 1120px)/2))}
+header h1{font-size:22px;margin:0 0 5px}
+header p{font-size:13px;margin:0;color:#dbe8f3}
+main{max-width:1120px;margin:24px auto;padding:0 16px}
+.intro,.solver{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px;box-shadow:0 2px 7px #102a4310}
+.intro h2{margin:0 0 8px;font-size:19px}
+.solver h2{font-size:19px;margin:0 0 5px}
+.source{display:inline-block;background:var(--pale);color:#285b88;padding:4px 8px;font-size:12px;margin:2px 0 14px}
+hr{border:0;border-top:1px solid var(--line);margin:10px 0 16px}
+.top-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:18px;align-items:start}
+.diagram{background:#fbfcfe;border:1px solid var(--line);border-radius:7px;padding:10px}
+.diagram svg{display:block;width:100%;height:auto;max-height:300px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:12px;font-weight:600;display:block;color:#34495e}
+input{width:100%;padding:9px;border:1px solid #c8d0d8;border-radius:5px;margin-top:4px;font-size:15px}
+input:focus{outline:2px solid #a8c9e8;border-color:var(--blue)}
+.unit{font-weight:400;color:var(--muted)}
+button{border:0;border-radius:5px;background:var(--navy);color:white;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:13px}
+button:hover{background:var(--navy2)}
+.results{margin-top:16px;border-left:4px solid var(--blue);background:#f8fafc;padding:14px;border-radius:5px}
+.results h3{font-size:15px;margin:0 0 8px}
+.steps{padding-left:20px;margin:8px 0}
+.steps li{margin:6px 0}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.answer{background:var(--navy);color:white;border-radius:5px;padding:11px}
+.answer small{display:block;font-size:11px;color:#d8e5f0}
+.answer strong{display:block;color:var(--yellow);font-size:19px;margin-top:2px}
+.note{font-size:12px;color:var(--muted)}
+.error{color:#a4262c;font-weight:700;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#edf2f7}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 30px}
+@media(max-width:720px){.top-grid{grid-template-columns:1fr}.inputs{grid-template-columns:1fr 1fr}header h1{font-size:19px}}
+@media(max-width:420px){.inputs,.answers{grid-template-columns:1fr}.intro,.solver{padding:14px}}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Statics of Rigid Bodies — Interactive Solver Portfolio</h1>
+  <p>Student Name: FAJARDO | Section: BSCE 2110 | Topic: Centroid</p>
+</header>
+<main>
+<section class="intro">
+  <h2>Centroid of Plane Areas</h2>
+  <p>This solver contains the assigned problem: P1 — Figure P5.1. Edit the dimensions and select <b>Calculate</b> to update the centroid and the worked steps.</p>
+  <p class="note">Reference axes are taken from the lower-left origin shown in the original figure. Original units are retained.</p>
+</section>
+<section class="solver" id="solver-p1">
+  <h2>Problem P1 — Figure P5.1: Locate the centroid of the plane area shown</h2>
+  <span class="source">Source: Assigned Figure P5.1 | L-shaped area</span><hr>
+  <div class="top-grid">
+    <div class="diagram">
+      <svg id="p1-diagram" viewBox="0 0 300 225" role="img" aria-label="L-shaped area with 240 mm, 300 mm and 30 mm dimensions">
+        <defs>
+          <marker id="p1arr" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto-start-reverse"><path d="M0 0 L5 2.5 L0 5" fill="none" stroke="#34495e" stroke-width="0.8"/></marker>
+        </defs>
+        <path id="p1-shape" fill="#c9dced" stroke="#173b5e" stroke-width="1.4"/>
+        <path d="M42 183 H270 M42 183 V28" stroke="#173b5e" stroke-width="1.1" fill="none"/>
+        <text x="274" y="187" font-size="10">x</text><text x="34" y="24" font-size="10">y</text>
+        <g stroke="#34495e" stroke-width="0.8" fill="none" marker-start="url(#p1arr)" marker-end="url(#p1arr)">
+          <path id="p1-dimx-line" d="M42 201 H143"/>
+          <path id="p1-dimy-line" d="M160 183 V57"/>
+          <path id="p1-thick-line" d="M25 170 V183"/>
+          <path id="p1-topthick-line" d="M143 42 H155"/>
+        </g>
+        <g stroke="#34495e" stroke-width="0.7" fill="none">
+          <path id="p1-dimx-ext" d="M42 183 V205 M143 183 V205"/>
+          <path id="p1-dimy-ext" d="M143 57 H165 M143 183 H165"/>
+          <path id="p1-thick-ext" d="M25 170 H42 M25 183 H42"/>
+          <path id="p1-topthick-ext" d="M143 42 V57 M155 42 V57"/>
+        </g>
+        <text id="p1-dimx" x="92" y="215" font-size="10" text-anchor="middle">240 mm</text>
+        <text id="p1-dimy" x="166" y="121" font-size="10">300 mm</text>
+        <text id="p1-thick" x="8" y="179" font-size="9">30 mm</text>
+        <text id="p1-topthick" x="149" y="32" font-size="9" text-anchor="middle">30 mm</text>
+        <circle id="p1-centroid" r="3.5" fill="#d62828" stroke="white" stroke-width="1"/>
+        <text id="p1-centroid-label" font-size="10" fill="#b21f2d">C</text>
+      </svg>
+      <p class="note">Schematic redraw of the uploaded L-shaped figure; dimensions are controlled by the inputs.</p>
+    </div>
+    <div>
+      <div class="inputs">
+        <label>Horizontal length, b <span class="unit">(mm)</span><input id="p1-b" type="number" min="0.001" step="any" value="240"></label>
+        <label>Vertical height, h <span class="unit">(mm)</span><input id="p1-h" type="number" min="0.001" step="any" value="300"></label>
+        <label>Uniform thickness, t <span class="unit">(mm)</span><input id="p1-t" type="number" min="0.001" step="any" value="30"></label>
+      </div>
+      <button type="button" onclick="solveP1()">Calculate P1</button>
+      <div id="p1-error" class="error" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="results" id="p1-results" aria-live="polite">
+    <h3>Step-by-step centroid calculation — P1</h3>
+    <div id="p1-steps"></div>
+    <div class="answers">
+      <div class="answer"><small>Centroid x-coordinate</small><strong id="p1-out-x">175.59 mm</strong></div>
+      <div class="answer"><small>Centroid y-coordinate</small><strong id="p1-out-y">94.41 mm</strong></div>
+    </div>
+  </div>
+</section>
+<section class="intro">
+  <h2>Submission information</h2>
+  <p><b>Student:</b> FAJARDO &nbsp; | &nbsp; <b>Section:</b> BSCE 2110 &nbsp; | &nbsp; <b>Topic:</b> Centroid</p>
+  <p class="note">This is a standalone HTML page. It contains its own CSS, SVG drawings, and JavaScript and does not require external libraries or a backend.</p>
+</section>
+</main>
+<footer>Statics of Rigid Bodies • Centroid Solver Portfolio • FAJARDO • BSCE 2110</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const num = id => Number($(id).value);
+const fmt = (v, digits=2) => Number(v).toFixed(digits);
+const validPositive = (...values) => values.every(v => Number.isFinite(v) && v > 0);
+function setError(id, message){ $(id).textContent = message; }
+function clearError(id){ setError(id, ""); }
+
+/* P1: L area = bottom rectangle + right rectangle - overlap square.
+   Origin is the lower-left outside corner of the L. */
+function solveP1(){
+  const b=num("p1-b"), h=num("p1-h"), t=num("p1-t");
+  clearError("p1-error");
+  if(!validPositive(b,h,t) || t>=b || t>=h){
+    setError("p1-error","Enter positive dimensions. Thickness must be smaller than both the horizontal length and vertical height."); return;
+  }
+  const A1=b*t, x1=b/2, y1=t/2;
+  const A2=t*h, x2=b-t/2, y2=h/2;
+  const A3=t*t, x3=b-t/2, y3=t/2;
+  const A=A1+A2-A3;
+  const xb=(A1*x1+A2*x2-A3*x3)/A;
+  const yb=(A1*y1+A2*y2-A3*y3)/A;
+  $("p1-steps").innerHTML=`
+    <ol class="steps">
+      <li><b>Divide the L-shape into areas.</b> Use the bottom rectangle, the right vertical rectangle, and subtract their overlapping square.</li>
+      <li><b>Areas and individual centroids:</b>
+        <table><tr><th>Part</th><th>Area (mm²)</th><th>xᵢ (mm)</th><th>yᵢ (mm)</th></tr>
+        <tr><td>Bottom rectangle</td><td>${fmt(A1)}</td><td>${fmt(x1)}</td><td>${fmt(y1)}</td></tr>
+        <tr><td>Vertical rectangle</td><td>${fmt(A2)}</td><td>${fmt(x2)}</td><td>${fmt(y2)}</td></tr>
+        <tr><td>Overlap (subtract)</td><td>−${fmt(A3)}</td><td>${fmt(x3)}</td><td>${fmt(y3)}</td></tr></table>
+      </li>
+      <li><b>Total area:</b> A = bt + th − t² = ${fmt(A)} mm².</li>
+      <li><b>Horizontal coordinate:</b> x̄ = [${fmt(A1)}(${fmt(x1)}) + ${fmt(A2)}(${fmt(x2)}) − ${fmt(A3)}(${fmt(x3)})] / ${fmt(A)} = <b>${fmt(xb)} mm</b>.</li>
+      <li><b>Vertical coordinate:</b> ȳ = [${fmt(A1)}(${fmt(y1)}) + ${fmt(A2)}(${fmt(y2)}) − ${fmt(A3)}(${fmt(y3)})] / ${fmt(A)} = <b>${fmt(yb)} mm</b>.</li>
+    </ol>`;
+  $("p1-out-x").textContent=fmt(xb)+" mm"; $("p1-out-y").textContent=fmt(yb)+" mm";
+  drawP1(b,h,t,xb,yb);
+}
+function drawP1(b,h,t,xb,yb){
+  const ox=42, oy=183, sx=101/b, sy=126/h;
+  const X=x=>ox+x*sx, Y=y=>oy-y*sy;
+  const inner=X(b-t), top=Y(h), innerY=Y(t), right=X(b);
+  $("p1-shape").setAttribute("d",`M ${X(0)} ${Y(0)} L ${right} ${Y(0)} L ${right} ${top} L ${inner} ${top} L ${inner} ${innerY} L ${X(0)} ${innerY} Z`);
+  $("p1-dimx").textContent=fmt(b)+" mm"; $("p1-dimy").textContent=fmt(h)+" mm"; $("p1-thick").textContent=fmt(t)+" mm";
+  $("p1-topthick").textContent=fmt(t)+" mm";
+  $("p1-dimx-line").setAttribute("d",`M${ox} 201 H${right}`);
+  $("p1-dimx-ext").setAttribute("d",`M${ox} ${oy} V205 M${right} ${oy} V205`);
+  $("p1-dimx").setAttribute("x",(ox+right)/2);
+  $("p1-dimy-line").setAttribute("d",`M${right+17} ${oy} V${top}`);
+  $("p1-dimy-ext").setAttribute("d",`M${inner} ${top} H${right+21} M${right} ${oy} H${right+21}`);
+  $("p1-dimy").setAttribute("x",right+22); $("p1-dimy").setAttribute("y",(oy+top)/2);
+  $("p1-thick-line").setAttribute("d",`M25 ${innerY} V${oy}`);
+  $("p1-thick-ext").setAttribute("d",`M25 ${innerY} H${ox} M25 ${oy} H${ox}`);
+  $("p1-thick").setAttribute("y",(innerY+oy)/2+3);
+  $("p1-topthick-line").setAttribute("d",`M${inner} 42 H${right}`);
+  $("p1-topthick-ext").setAttribute("d",`M${inner} 42 V${top} M${right} 42 V${top}`);
+  $("p1-topthick").setAttribute("x",(inner+right)/2);
+  $("p1-centroid").setAttribute("cx",X(xb)); $("p1-centroid").setAttribute("cy",Y(yb));
+  $("p1-centroid-label").setAttribute("x",X(xb)+6); $("p1-centroid-label").setAttribute("y",Y(yb)-6);
+}
+
+/* Recalculate when an input changes. */
+["p1-b","p1-h","p1-t"].forEach(id=>$(id).addEventListener("input",solveP1));
+solveP1();
+</script>
+</body>
+</html>
